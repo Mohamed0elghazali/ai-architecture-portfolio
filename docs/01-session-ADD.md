@@ -31,7 +31,7 @@ We need to build an AI and Agents System to automate the Marketing process for a
 
 ### 1.3. As-Is Architecture
 
-![As-Is Architecture](../diagrams/01-session-1-As-Is.png)
+![As-Is Architecture](../diagrams/01-session-1-as-is.png)
 
 **Assumptions:**
 - Concurrent users based on last 6 months: ~50 users; peak (Ramadan, Holidays): ~100 users.
