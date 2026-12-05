@@ -9,11 +9,15 @@ ai-architecture-portfolio/
 ├── README.md                      # This file — scenario, assumptions, and how to read the repo
 ├── docs/
 │   ├── 01-session-ADD.md          # Session 01: governance pack (principles, ADRs, ARB, guardrails)
-│   └── 02-building-blocks.md      # Session 02: building blocks
+│   ├── 02-building-blocks.md      # Session 02: building blocks
+│   ├── 04-rag-chatbot.md          # Session 04: RAG chatbot architecture notes
+│   └── 05-deployment-architecture.md  # Session 05: service deployment architecture notes
 ├── diagrams/
 │   ├── 01-session-1.drawio        # Draw.io source file
 │   ├── 01-session-1-as-is.png     # As-Is architecture diagram
-│   └── 01-session-to-be.png       # To-Be architecture diagram
+│   ├── 01-session-to-be.png       # To-Be architecture diagram
+│   ├── 04-session-4.drawio        # Session 04 draw.io source (Ingestion + Online flow)
+│   └── 05-session-5.drawio        # Session 05 draw.io source (Overview + Service Details)
 ├── ADR/
 │   └── 0001-model-hosting.md      # ADR: LLM hosting decision
 └── capstone/                      # Final architecture document — PDF and/or presentation slides
