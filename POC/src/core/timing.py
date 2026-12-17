@@ -10,6 +10,7 @@ class StepTimings(BaseModel):
     """Per-step execution durations in milliseconds."""
 
     input_guardrail_ms: float = 0.0
+    memory_compaction_ms: float = 0.0
     intent_routing_ms: float = 0.0
     query_rewrite_ms: float = 0.0
     query_decomposition_ms: float = 0.0

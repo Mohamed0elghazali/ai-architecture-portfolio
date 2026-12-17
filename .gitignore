@@ -4,3 +4,6 @@
 *~$-*
 .vscode
 .env
+POC/models/
+__pycache__
+.venv

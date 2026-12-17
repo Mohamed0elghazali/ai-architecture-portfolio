@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     RERANKER_ONNX_PATH: str = "./models/multilingual-reranker-small-onnx"
     RERANKER_ONNX_FILE: str = "onnx/model_quantized.onnx"
 
+    # Memory Compaction
+    MEMORY_MAX_TOKENS: int = 5000
+    MEMORY_KEEP_RECENT_TURNS: int = 4
+
     # Postgres
     POSTGRES_HOST: str = "postgres"
     POSTGRES_PORT: int = 5432
