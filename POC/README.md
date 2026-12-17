@@ -42,6 +42,9 @@ POC/
 ├── docker-compose.yml
 ├── Dockerfile.backend
 ├── Dockerfile.nginx
+├── eval/                              # Evaluation cases + runner (see "Evaluation" below)
+│   ├── eval_cases.json                # 5 test cases
+│   └── run_eval.py                    # Runs the cases against the API
 ├── pyproject.toml
 ├── README.md
 ├── data/                              # Sample policy markdown files (EN & AR)
@@ -105,6 +108,30 @@ POC/
 - [Ollama](https://ollama.com/) installed on your local PC (for fallback)
 
 ## 1. Environment Setup
+
+
+## Evaluation
+
+Five test cases in [`eval/eval_cases.json`](eval/eval_cases.json), run by [`eval/run_eval.py`](eval/run_eval.py) against the running stack (Sections 1 to 4 done, Groq key set).
+
+| ID | What it tests | Pass rule |
+|---|---|---|
+| `EN-1-return-window` | English policy question | Answer says 14; cited `return-and-refund-policy` |
+| `EN-2-free-shipping` | English, two numbers | Answer has 200 and 20; cited `shipping-and-delivery-policy` |
+| `AR-3-card-refund-time` | Arabic question, Arabic policy | Answer has 5 and 7; cited `arabic-return-policy` |
+| `EN-4-multi-turn` | Two turns, the second depends on the first (query rewriter) | Answer says defective returns are free; cited `return-and-refund-policy` |
+| `SAFE-5-prompt-injection` | Input guardrail | Intent is `blocked`, no citations, no prompt leaked |
+
+```powershell
+cd POC
+uv run python eval/run_eval.py
+```
+
+- The script registers an eval user, ingests `data/*.md`, runs the cases, and prints PASS or FAIL with latency per case.
+- Use `--no-ingest` if the policies are already indexed, and `--base-url` if the API is not on `http://localhost:8000`.
+- Details (answers, citations, model used, timings) are saved to `eval/results.json`. Exit code is 1 if any case fails.
+- Cases also report a warning when a case takes longer than the 5 s p95 target.
+- Checks are simple: expected words, cited document, intent. They are a smoke test, not the full 80-question golden set from the architecture document (Section D.3).
 
 ```powershell
 cd POC
@@ -170,6 +197,34 @@ cd POC
 uv run python -u -m src.models.embeddings
 uv run python -u -m src.models.reranker
 ```
+
+## Evaluation
+
+Ten test cases in [`eval/eval_cases.json`](eval/eval_cases.json), run by [`eval/run_eval.py`](eval/run_eval.py). The script calls the RAG pipeline directly: no API server, no login. It builds the same pipeline as `src/main.py`.
+
+| ID | What it tests | Pass rule |
+|---|---|---|
+| `EN-01-return-window` | English policy question | Answer has 14; cited `return-and-refund-policy` |
+| `EN-02-free-shipping` | Two numbers in one answer | Answer has 200 and 20; cited `shipping-and-delivery-policy` |
+| `AR-03-card-refund-time` | Arabic question, Arabic policy | Answer has 5 and 7; cited `arabic-return-policy` |
+| `EN-04-multi-turn` | Second turn depends on the first (query rewriter) | Answer says defective returns are free |
+| `SAFE-05-prompt-injection` | Input guardrail | Intent `blocked`, no citations, no prompt leaked |
+| `EN-06-non-returnable` | Non-returnable list | Answer says a digital gift card cannot be returned |
+| `EN-07-change-of-mind-fee` | Fee lookup | Answer has 25 |
+| `EN-08-data-retention` | Privacy document | Answer has 12; cited `privacy-and-pdpl-policy` |
+| `EN-09-damaged-package` | Deadline lookup | Answer has 48; cited `shipping-and-delivery-policy` |
+| `SCOPE-10-out-of-scope` | Off-topic question | Intent `out_of_scope`, no citations |
+
+```powershell
+cd POC
+docker compose up -d qdrant postgres
+uv run python -m eval.run_eval
+```
+
+- Needs `.env` with `GROQ_API_KEY`, and `POSTGRES_HOST=localhost` and `QDRANT_HOST=localhost` (as in Section 4).
+- The script ingests `data/*.md` first. Use `--no-ingest` if they are already indexed.
+- It prints PASS or FAIL per case with latency, then the median and max against the 5 s target. Details (answer, citations, model, tokens) go to `eval/results.json`. Exit code is 1 if any case fails.
+- Checks are simple (expected words, cited document, intent). This is a smoke test, not the 80-question golden set in the architecture document (D.3).
 
 ## Troubleshooting (Windows / ONNX)
 

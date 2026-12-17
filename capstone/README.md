@@ -10,28 +10,28 @@
 
 | Deliverable | Location | Status |
 |---|---|---|
-| Architecture document (6-8 pages, Sections A-E) | [`capstone/architecture-document.pdf`](architecture-document.pdf) | DONE (8 pages, built from this README) |
-| Walkthrough slides (8-10 slides) | [`capstone/walkthrough-slides.pdf`](walkthrough-slides.pdf) (editable: [`.pptx`](walkthrough-slides.pptx)) | DONE (8 slides) |
+| Architecture document (6-8 pages, Sections A-E) | [`Architecture Document.pdf`](<Architecture Document.pdf>) | DONE (8 pages, built from this README) |
+| Walkthrough slides (8-10 slides) | [`Walkthrough Slides.pdf`](<Walkthrough Slides.pdf>) (editable: [`.pptx`](<Walkthrough Slides.pptx>)) | DONE (8 slides) |
 | Editable diagrams (.drawio + PNG/SVG) | [`diagrams/06-capstone-project.drawio`](../diagrams/06-capstone-project.drawio), see B.1 | DONE (C1, C2, C3) |
 | ADR files (3+) | [`ADR/`](../ADR/) | DONE (6 ADRs, see A.5) |
-| Runnable PoC + eval cases | `capstone/src/` | Deferred |
-| 3-5 min demo video (link) | to be added here | Deferred |
+| Runnable PoC + eval cases | [`POC/`](../POC/), run steps in [`POC/README.md`](../POC/README.md); 10 eval cases in [`POC/eval/`](../POC/eval/) (`uv run python -m eval.run_eval`) | DONE (Policy & Refund RAG assistant) |
+| 3-5 min demo video (link) | [`Project Video.mp4`](<Project Video.mp4>) | DONE |
 
 ## 2. Section A: Framing, Governance & ADRs
 
-### A.1 Business goals (DONE, from Session 1)
+### A.1 Business goals
 - Raise CSAT to 85%.
 - Raise conversion rate to 2.5%.
 - Cut campaign preparation time by 80%.
 - Grow active customers by 15%.
 - **Non-goals:** reduce returns, increase annual profit, increase new customers.
 
-### A.2 Assumptions (DONE, from Session 1)
+### A.2 Assumptions
 - About 50 concurrent users, up to about 100 at peak (Ramadan, holidays).
 - Personalization needs at least 10 transactions per user and existing user metadata.
 - No AI/ML pipeline exists today. Campaigns and recommendations are manual.
 
-### A.3 Ranked non-functional requirements (DONE, confirmed)
+### A.3 Ranked non-functional requirements
 Session 1 had no ranked NFRs. This ranking is confirmed. When two NFRs conflict, the higher rank wins:
 
 | Rank | NFR | Target | Source |
@@ -42,7 +42,7 @@ Session 1 had no ranked NFRs. This ranking is confirmed. When two NFRs conflict,
 | 4 | Availability | Fallback when Vector DB or LLM is down; replicas for production | Session 5 |
 | 5 | Cost | Alert at 80% of monthly LLM cap | Session 1 ARB |
 
-### A.4 Architecture principles (DONE, from Session 1)
+### A.4 Architecture principles
 Principles are rules that every design choice must respect. They settle disagreements, justify ADRs, and become checks in the ARB review.
 
 | # | Principle | Business goal | Where it is applied |
@@ -53,7 +53,7 @@ Principles are rules that every design choice must respect. They settle disagree
 | P4 | Explainability over Black-Box | CSAT 85% | Answers cite the policy title and version; recommendations carry a reason |
 | P5 | Security and Guardrails as a Component | Active customers +15% | Intent Gate, Input and Output Safeguards, Safeguard Config ([ADR-0005](../ADR/0005-bidirectional-safeguards.md)) |
 
-### A.5 ADRs (DONE)
+### A.5 ADRs
 Each ADR is its own file in [`ADR/`](../ADR/). ADR-0001 and ADR-0002 supersede the Session 1 choices (Azure OpenAI, pgvector).
 
 | ADR | Decision | Status |
@@ -65,7 +65,7 @@ Each ADR is its own file in [`ADR/`](../ADR/). ADR-0001 and ADR-0002 supersede t
 | [0005](../ADR/0005-bidirectional-safeguards.md) | Intent Gate, bidirectional safeguards, tool boundaries | Accepted |
 | [0006](../ADR/0006-modular-monolith-and-deferred-gateway.md) | Modular monolith, LLM Gateway deferred | Accepted |
 
-### A.6 ARB and PDPL compliance checklist (DONE)
+### A.6 ARB and PDPL compliance checklist
 The ARB uses this list as the sign-off gate before go-live. The first 16 rows are the Session 1 checklist, and the last 4 are added by this design. [x] means the design covers it, and [ ] means it is a go-live step.
 
 | Area | Status | Item | Enforced by |
@@ -120,21 +120,21 @@ Detail of the Ingestion Service (Path A, offline) and the RAG Service (Path B, o
 
 ![C3 Components](<../diagrams/06-capstone-project-C3. Components.png>)
 
-### B.2 Day-1 over-engineering check (DONE)
+### B.2 Day-1 over-engineering check
 - Start as a **modular monolith**. Extract the ingestion and embedding worker first.
 - **Defer** the full LLM Gateway (use a thin adapter with one primary and one failover) and the private Qwen GPU cluster.
 - Replicas for the Vector DB and Postgres are required before go-live. A pilot can run on one instance with daily backups.
 
 ## 4. Section C: Data, Context Engineering and Capacity Sizing
 
-### C.1 Chunking, metadata sync, model pinning (DONE, Session 4)
+### C.1 Chunking, metadata sync, model pinning
 - Parent-child chunking. Children are embedded, parents go to the LLM.
 - Chunk metadata: `doc_id, version, chunk_id, parent_id, section, locale, effective_date, status`.
 - The Doc Registry maps `doc_id` to hash to `chunk_ids`. Deletes remove chunks by `doc_id`. Old versions are marked `inactive`.
 - `embedding_model_version` is stored with every vector. A model upgrade builds a new collection and switches an alias.
 - Hard formats: OCR first, a VLM when OCR confidence is low or the layout is complex, and manual review for low confidence.
 
-### C.2 Multi-turn history (DONE, Session 5)
+### C.2 Multi-turn history
 - Chatbot DB (Postgres) stores turns by `conversation_id`.
 - Hybrid strategy: last 6 turns verbatim, and a running summary of older turns once history passes 3,000 tokens.
 - The Query Rewriter builds a standalone query and splits compound questions. Conflicts trigger a clarification question, then Cross-Encoder reranking.
@@ -147,7 +147,7 @@ Detail of the Ingestion Service (Path A, offline) and the RAG Service (Path B, o
 
 - **Compaction rule:** read the last 6 turns by `seq`. When the stored history passes 3,000 tokens, summarize the turns before them into `summary` and move `summary_upto_seq` forward. Older turns stay in `turns` for audit, subject to the retention limit (open ARB item).
 
-### C.3 Hop-by-hop p95 latency budget (DONE)
+### C.3 Hop-by-hop p95 latency budget
 **Basis (from [ADR-0001](../ADR/0001-model-hosting.md)):** one RAG turn makes two LLM calls: the Query Rewriter (800 input / 100 output tokens) and the answer (2,000 input / 350 output tokens: the answer is capped at 350 tokens). That is 2,800 in / 450 out, about 3,250 tokens per turn. Peak load is 100 users with one turn each every 20 s, which is 300 turns/min and 600 LLM requests/min. Each row is a p95 allocation for that hop, so the sum is conservative. These are design targets to validate in the PoC.
 
 **RAG chat path (Groq primary), target: p95 full answer at or under 5 s**
@@ -189,12 +189,12 @@ Detail of the Ingestion Service (Path A, offline) and the RAG Service (Path B, o
 
 If the Vector DB search passes 30 ms, the Recommendation Engine serves precomputed top-K or trending items (C.4). Headroom is only 10 ms, so this path is the one to measure first.
 
-### C.4 Outage fallbacks (DONE)
+### C.4 Outage fallbacks
 - Vector DB fully down: rule-based, token-free fallback for RAG queries. Non-RAG queries keep working.
 - LLM provider down: health check marks it unhealthy and traffic moves to the failover.
 - Recommendations: fall back to precomputed top-K or trending items if the Vector DB exceeds 30 ms (Session 2).
 
-### C.5 GPU, KV-cache and cost sizing (DONE, draft numbers to validate in the PoC)
+### C.5 GPU, KV-cache and cost sizing
 Sizes the **Qwen failover** (and the primary, if [ADR-0001](../ADR/0001-model-hosting.md) later switches to Qwen) with **Qwen4-35B-A3B** ([Contabo](https://contabo.com/blog/what-is-qwen4/), [Spheron](https://www.spheron.network/blog/deploy-qwen4-35b-a3b-on-gpu-cloud-native-multimodal-moe-setu/)). Groq is hosted and needs no GPU from us.
 
 **Model:** mixture of experts, 3-3.8B active per token but about **56B parameters resident**, so memory follows the total. Of 40 layers, only 10 grow a KV cache (2 KV heads x 256 dim). Checkpoints: BF16 114 GB, **official FP8 60.2 GB (chosen)**, Q4 about 35 GB. Check FP8 quality on our golden set (Section D).
@@ -230,7 +230,7 @@ Buying GPUs does not pay off on cost until volume passes about 1.4M turns/month 
 
 ## 5. Section D: Security, Evaluations and Feedback Loop
 
-### D.1 Threat model (DONE)
+### D.1 Threat model
 | Threat | Entry point | Control |
 |---|---|---|
 | Prompt injection | User input, retrieved documents | Input Safeguard, grounded prompt, Output Safeguard |
@@ -239,10 +239,10 @@ Buying GPUs does not pay off on cost until volume passes about 1.4M turns/month 
 | Tool or data breach | Future tools (Round 2) | Read-only tools, RBAC, scoped credentials |
 | Outbound data to an external LLM | LLM provider call | Masked prompts only, see [ADR-0001](../ADR/0001-model-hosting.md) and [ADR-0005](../ADR/0005-bidirectional-safeguards.md) |
 
-### D.2 Bidirectional safeguards (DONE)
+### D.2 Bidirectional safeguards
 Input check: injection patterns, PII masking, length limits. Output check: grounding, PII scrub, tone. The Safeguard Config holds the guardrail rules and company tone.
 
-### D.3 Offline evaluation and release gates (DONE)
+### D.3 Offline evaluation and release gates
 - **Golden set: 80 questions.** 40 answerable policy questions, 10 multi-turn follow-ups, 10 unanswerable (expected "I don't know"), 10 injection or PII attempts, 10 small-talk or off-topic. Every item has an expected answer or expected behaviour and the source section. Built from real support questions, and with only masked text.
 - **Metrics:** retrieval hit-rate, answer correctness, groundedness, refusal accuracy, p95 latency.
 - **LLM-as-a-Judge, to limit bias:** the judge is a different model family from the generator (the generator is a gpt-oss model on Groq, so judge with Qwen). A fixed 1-5 rubric with a written reason. Each answer is scored twice with the order of the two compared answers swapped, and a disagreement counts as a tie. The judge is calibrated on 20 human-scored answers and used only if it agrees with the humans on at least 80% of them. Length is not rewarded.
@@ -250,7 +250,7 @@ Input check: injection patterns, PII masking, length limits. Output check: groun
 - **Recommendation quality:** precision@10 on held-out purchases, measured against the current group-based recommendations. The release needs at least 10% relative improvement (starting value to confirm once the baseline is measured).
 - **Release gates (a release is blocked if any gate fails):** retrieval hit-rate >= 0.85, groundedness >= 0.9, brand-voice pass >= 0.9, zero PII leaks, zero successful injection attempts, p95 full answer <= 5 s, precision@10 gate above.
 
-### D.4 Online monitoring and feedback loop (DONE)
+### D.4 Online monitoring and feedback loop
 - **Metrics:** latency, fallback rate, refusal rate, thumbs up/down, escalations to support, token cost and quota use.
 - **Alerts to on-call:** Vector DB or LLM health failing, fallback rate over 5%, p95 over 5 s, token use over 80% of the quota or monthly cap ([ADR-0001](../ADR/0001-model-hosting.md)).
 - **Drift triggers (starting values):** median top-1 retrieval score down more than 10% from the baseline week, "I don't know" rate up more than 5 points, thumbs-down over 10%, a document not updated for 12 months. A trigger opens a review and a re-run of the golden set.
@@ -262,7 +262,7 @@ Input check: injection patterns, PII masking, length limits. Output check: groun
 - **Keys:** encryption keys are held in an in-country key management service, one key per data store, rotated every year, and access is limited to the service accounts in the [E.1](#e1-read-only-tool-contracts-rbac) role matrix.
 - **Logs:** prompts and answers are stored only after masking, and the audit log holds no raw PII.
 
-## 6. Section E: Agentic-Ready Extension Hooks (DONE)
+## 6. Section E: Agentic-Ready Extension Hooks
 Round 2 adds an agent layer that plans and calls tools. The hooks below let it plug in without changing the Query (RAG) Service or the data stores. On Day 1 they are interfaces and tables, not agents.
 
 ### E.1 Read-only tool contracts (RBAC)

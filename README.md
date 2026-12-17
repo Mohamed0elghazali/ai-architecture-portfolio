@@ -26,11 +26,17 @@ ai-architecture-portfolio/
 │   ├── 0004-parent-child-chunking.md  # ADR: Chunking and model pinning
 │   ├── 0005-bidirectional-safeguards.md  # ADR: Safeguards and tool boundaries
 │   └── 0006-modular-monolith-and-deferred-gateway.md  # ADR: Monolith first, gateway deferred
+├── POC/                           # Runnable PoC: Policy & Refund RAG assistant (see POC/README.md)
+│   ├── src/                       # FastAPI backend, RAG pipeline, LLM clients, ONNX models
+│   ├── ui/                        # Chat UI (HTML/CSS/JS)
+│   ├── data/                      # Sample policy documents (EN and AR)
+│   └── docker-compose.yml         # Full stack: backend, Qdrant, Postgres, Nginx
 └── capstone/                      # Capstone deliverables
     ├── README.md                  # Capstone working document (Sections A-E, all decisions and sizing)
-    ├── architecture-document.pdf  # Architecture document (8 pages)
-    ├── walkthrough-slides.pdf     # Walkthrough slides (8 slides)
-    └── walkthrough-slides.pptx    # Editable slides
+    ├── Architecture Document.pdf  # Architecture document (8 pages)
+    ├── Walkthrough Slides.pdf     # Walkthrough slides (8 slides)
+    ├── Walkthrough Slides.pptx    # Editable slides
+    └── Project Video.mp4          # Demo video
 ```
 
 ## How to Read This Repo
@@ -44,8 +50,9 @@ ai-architecture-portfolio/
 
 An AI platform combining real-time personalization with a multi-turn Policy & Refund RAG assistant, inside an in-country PDPL boundary (Groq primary LLM with masked prompts, Qwen failover).
 
-- **Start here:** [capstone/architecture-document.pdf](capstone/architecture-document.pdf) (8 pages, Sections A-E) and the working notes in [capstone/README.md](capstone/README.md).
+- **Start here:** [Architecture Document](<capstone/Architecture Document.pdf>) (8 pages, Sections A-E), the [Walkthrough Slides](<capstone/Walkthrough Slides.pdf>) and the working notes in [capstone/README.md](capstone/README.md).
 - **Diagrams:** [C1 Context](<diagrams/06-capstone-project-C1. Context.png>), [C2 Containers](<diagrams/06-capstone-project-C2. Containers.png>), [C3 Components](<diagrams/06-capstone-project-C3. Components.png>); source in [diagrams/06-capstone-project.drawio](diagrams/06-capstone-project.drawio).
 - **Decisions:** six ADRs in [ADR/](ADR/), starting with [0001 LLM hosting](ADR/0001-model-hosting.md).
-- **PoC and demo video:** not yet built.
+- **PoC:** [POC/](POC/) is the runnable Policy & Refund RAG assistant (FastAPI, Groq with Ollama fallback, Qdrant, Postgres). Setup and run steps are in [POC/README.md](POC/README.md). 10 eval cases and the runner are in [POC/eval/](POC/eval/).
+- **Demo video:** link to be added.
 
