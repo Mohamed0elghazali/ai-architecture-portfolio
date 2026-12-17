@@ -19,7 +19,11 @@ The assistant faces prompt injection, PII exposure and off-topic traffic, and ea
 - **Input Safeguard:** injection patterns, PII masking (phone, email, card, national ID) and length limits. Only masked text is stored or sent onward.
 - **Output Safeguard:** grounding check against retrieved chunks, PII scrub and tone check. A failed check returns the canned reply.
 - **Safeguard Config:** guardrail rules and company tone, editable by an admin without a code change.
-- **Tools:** read-only only. No write or refund actions.
+- **Tool access boundaries:**
+  - **Day 1:** the assistant has **no tools**. It answers only from retrieved documents.
+  - **Round 2 (agentic):** tools are allowed only through a **read-only allow-list** (order, invoice and CRM lookup). Each tool call needs RBAC, is scoped to the authenticated user's own records, validates typed inputs, and is logged.
+  - **Never allowed:** write, refund, cancel or any state-changing action. These stay with a human, or with a human-approved (HITL) workflow that is out of scope here.
+  - Tool results pass through the Output Safeguard (PII scrub) before reaching the user.
 
 ## Consequences
 - Lower cost (cheap queries skip the Vector DB and LLM) and a clear PDPL audit trail.

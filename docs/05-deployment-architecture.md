@@ -19,7 +19,7 @@ Builds on Session 4 and keeps the same component names. 2 pages: Deployment Over
    - The Safeguard still masks PII at runtime in user input, logs, and output, as a second layer.
    - All stores, the Embedding Service, and the Qwen cluster are hosted in-country (PDPL). Groq receives only masked, retrieved policy text. If policy forbids that, route everything to Qwen.
 2. **Performance**
-   - Ingestion is bursty and CPU-heavy (OCR/VLM, embedding), and queries are latency-bound (p95 first token <= 1.5 s). Splitting them lets each scale on its own.
+   - Ingestion is bursty and CPU-heavy (OCR/VLM, embedding), and queries are latency-bound (p95 full answer <= 5 s). Splitting them lets each scale on its own.
    - The Embedding Service is shared so query and document vectors use the same model and one warm instance serves both.
    - **GPU VRAM budget for Qwen:** total = weights + KV-cache + overhead. For example, a 7B model in FP16 needs about 14 GB for weights. The KV-cache grows with `tokens x concurrent requests`, so reserve about 30% of VRAM for it. Cap context length and concurrency, and quantize (INT8/4-bit) if the cache does not fit.
 3. **Availability**

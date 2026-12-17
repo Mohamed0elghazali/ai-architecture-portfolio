@@ -61,6 +61,8 @@ We need to build an AI and Agents System to automate the Marketing process for a
 
 #### 1.5.1. ADR-001: LLM Deployment Strategy
 
+> **Superseded by [ADR-0001](../ADR/0001-model-hosting.md)** (Groq primary with an in-country Qwen failover, replacing Azure OpenAI).
+
 | Field | Detail |
 |---|---|
 | **Context** | We need an LLM to power campaign generation and next-best action recommendations. Decision: managed API vs. self-hosted. |
@@ -71,6 +73,8 @@ We need to build an AI and Agents System to automate the Marketing process for a
 | **Review Trigger** | Revisit if monthly token cost exceeds 1,000 USD or user base grows 5×. |
 
 #### 1.5.2. ADR-002: Knowledge Retrieval and Vector Database
+
+> **Superseded by [ADR-0002](../ADR/0002-vector-database.md)** (Qdrant, self-hosted, replacing pgvector).
 
 | Field | Detail |
 |---|---|

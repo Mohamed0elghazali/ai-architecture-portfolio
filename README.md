@@ -19,7 +19,12 @@ ai-architecture-portfolio/
 │   ├── 04-session-4.drawio        # Session 04 draw.io source (Ingestion + Online flow)
 │   └── 05-session-5.drawio        # Session 05 draw.io source (Overview + Service Details)
 ├── ADR/
-│   └── 0001-model-hosting.md      # ADR: LLM hosting decision
+│   ├── 0001-model-hosting.md      # ADR: LLM hosting (Groq primary, Qwen failover)
+│   ├── 0002-vector-database.md    # ADR: Vector DB (Qdrant)
+│   ├── 0003-realtime-vs-batch.md  # ADR: Hybrid real-time and batch
+│   ├── 0004-parent-child-chunking.md  # ADR: Chunking and model pinning
+│   ├── 0005-bidirectional-safeguards.md  # ADR: Safeguards and tool boundaries
+│   └── 0006-modular-monolith-and-deferred-gateway.md  # ADR: Monolith first, gateway deferred
 └── capstone/                      # Final architecture document — PDF and/or presentation slides
 ```
 
