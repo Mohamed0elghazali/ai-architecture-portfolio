@@ -35,8 +35,7 @@ ai-architecture-portfolio/
     ├── README.md                  # Capstone working document (Sections A-E, all decisions and sizing)
     ├── Architecture Document.pdf  # Architecture document (8 pages)
     ├── Walkthrough Slides.pdf     # Walkthrough slides (8 slides)
-    ├── Walkthrough Slides.pptx    # Editable slides
-    └── Project Video.mp4          # Demo video
+    └── Walkthrough Slides.pptx    # Editable slides
 ```
 
 ## How to Read This Repo
@@ -54,5 +53,5 @@ An AI platform combining real-time personalization with a multi-turn Policy & Re
 - **Diagrams:** [C1 Context](<diagrams/06-capstone-project-C1. Context.png>), [C2 Containers](<diagrams/06-capstone-project-C2. Containers.png>), [C3 Components](<diagrams/06-capstone-project-C3. Components.png>); source in [diagrams/06-capstone-project.drawio](diagrams/06-capstone-project.drawio).
 - **Decisions:** six ADRs in [ADR/](ADR/), starting with [0001 LLM hosting](ADR/0001-model-hosting.md).
 - **PoC:** [POC/](POC/) is the runnable Policy & Refund RAG assistant (FastAPI, Groq with Ollama fallback, Qdrant, Postgres). Setup and run steps are in [POC/README.md](POC/README.md). 10 eval cases and the runner are in [POC/eval/](POC/eval/).
-- **Demo video:** link to be added.
+- **Demo video:** [Watch on Google Drive](https://drive.google.com/file/d/13ofU3uhU71mghROa29a_s2G6VCOyoGvE/view?usp=sharing)
 

@@ -15,7 +15,7 @@
 | Editable diagrams (.drawio + PNG/SVG) | [`diagrams/06-capstone-project.drawio`](../diagrams/06-capstone-project.drawio), see B.1 | DONE (C1, C2, C3) |
 | ADR files (3+) | [`ADR/`](../ADR/) | DONE (6 ADRs, see A.5) |
 | Runnable PoC + eval cases | [`POC/`](../POC/), run steps in [`POC/README.md`](../POC/README.md); 10 eval cases in [`POC/eval/`](../POC/eval/) (`uv run python -m eval.run_eval`) | DONE (Policy & Refund RAG assistant) |
-| 3-5 min demo video (link) | [`Project Video.mp4`](<Project Video.mp4>) | DONE |
+| 3-5 min demo video (link) | [Google Drive](https://drive.google.com/file/d/13ofU3uhU71mghROa29a_s2G6VCOyoGvE/view?usp=sharing) | DONE |
 
 ## 2. Section A: Framing, Governance & ADRs
 
