@@ -17,7 +17,8 @@ ai-architecture-portfolio/
 │   ├── 01-session-1-as-is.png     # As-Is architecture diagram
 │   ├── 01-session-to-be.png       # To-Be architecture diagram
 │   ├── 04-session-4.drawio        # Session 04 draw.io source (Ingestion + Online flow)
-│   └── 05-session-5.drawio        # Session 05 draw.io source (Overview + Service Details)
+│   ├── 05-session-5.drawio        # Session 05 draw.io source (Overview + Service Details)
+│   └── 06-capstone-project.drawio # Capstone draw.io source (C1, C2, C3)
 ├── ADR/
 │   ├── 0001-model-hosting.md      # ADR: LLM hosting (Groq primary, Qwen failover)
 │   ├── 0002-vector-database.md    # ADR: Vector DB (Qdrant)
@@ -25,7 +26,10 @@ ai-architecture-portfolio/
 │   ├── 0004-parent-child-chunking.md  # ADR: Chunking and model pinning
 │   ├── 0005-bidirectional-safeguards.md  # ADR: Safeguards and tool boundaries
 │   └── 0006-modular-monolith-and-deferred-gateway.md  # ADR: Monolith first, gateway deferred
-└── capstone/                      # Final architecture document — PDF and/or presentation slides
+└── capstone/                      # Capstone deliverables
+    ├── README.md                  # Capstone working document (Sections A-E, all decisions and sizing)
+    ├── architecture-document.pdf  # Architecture document (8 pages)
+    └── walkthrough-slides.pdf     # Walkthrough slides (in progress)
 ```
 
 ## How to Read This Repo
@@ -34,4 +38,13 @@ ai-architecture-portfolio/
 2. **Check `ADR/`** for key decisions. Each ADR explains the context, the options considered, and the rationale behind the chosen approach.
 3. **Browse `diagrams/`** alongside the docs. Diagrams are referenced from session notes where relevant.
 4. **The `capstone/`** folder brings everything together into a final deliverable.
+
+## Capstone: E-Commerce & Marketing Automation
+
+An AI platform combining real-time personalization with a multi-turn Policy & Refund RAG assistant, inside an in-country PDPL boundary (Groq primary LLM with masked prompts, Qwen failover).
+
+- **Start here:** [capstone/architecture-document.pdf](capstone/architecture-document.pdf) (8 pages, Sections A-E) and the working notes in [capstone/README.md](capstone/README.md).
+- **Diagrams:** [C1 Context](<diagrams/06-capstone-project-C1. Context.png>), [C2 Containers](<diagrams/06-capstone-project-C2. Containers.png>), [C3 Components](<diagrams/06-capstone-project-C3. Components.png>); source in [diagrams/06-capstone-project.drawio](diagrams/06-capstone-project.drawio).
+- **Decisions:** six ADRs in [ADR/](ADR/), starting with [0001 LLM hosting](ADR/0001-model-hosting.md).
+- **PoC and demo video:** not yet built.
 

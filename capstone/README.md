@@ -10,7 +10,7 @@
 
 | Deliverable | Location | Status |
 |---|---|---|
-| Architecture document (6-8 pages, Sections A-E) | `capstone/architecture-document.pdf` | TODO (built from this README) |
+| Architecture document (6-8 pages, Sections A-E) | [`capstone/architecture-document.pdf`](architecture-document.pdf) | DONE (8 pages, built from this README) |
 | Walkthrough slides (8-10 slides) | `capstone/walkthrough-slides.pdf` | TODO (built last) |
 | Editable diagrams (.drawio + PNG/SVG) | [`diagrams/06-capstone-project.drawio`](../diagrams/06-capstone-project.drawio), see B.1 | DONE (C1, C2, C3) |
 | ADR files (3+) | [`ADR/`](../ADR/) | DONE (6 ADRs, see A.5) |

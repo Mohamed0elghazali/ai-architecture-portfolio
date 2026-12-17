@@ -2,3 +2,5 @@
 *.dtmp
 *.bkp
 *~$-*
+.vscode
+.env
