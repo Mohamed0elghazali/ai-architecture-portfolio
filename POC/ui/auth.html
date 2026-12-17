@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In - Policy &amp; Refund RAG Assistant</title>
+  <link rel="stylesheet" href="css/styles.css?v=2" />
+</head>
+<body class="auth-page">
+  <main class="auth-container">
+    <div class="auth-header">
+      <h1>Policy &amp; Refund RAG Assistant</h1>
+      <p class="auth-subtitle">Sign in to your account</p>
+    </div>
+
+    <form id="login-form" class="auth-form">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" placeholder="you@example.com" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+
+    <p id="auth-message" class="status-message hidden" role="status"></p>
+
+    <p class="auth-footer">
+      Don't have an account? <a href="register.html">Create an account</a>
+    </p>
+  </main>
+
+  <script type="module" src="js/auth.js?v=2"></script>
+</body>
+</html>

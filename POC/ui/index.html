@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Policy &amp; Refund RAG Assistant</title>
+  <link rel="stylesheet" href="css/styles.css?v=2" />
+</head>
+<body class="chat-page">
+  <header class="app-header">
+    <div class="brand">
+      <h1>Policy &amp; Refund RAG Assistant</h1>
+    </div>
+    <div class="header-actions">
+      <span id="user-badge" class="user-badge">Loading...</span>
+      <button id="open-ingest-btn" class="btn-secondary" type="button">Ingest Policy</button>
+      <button id="new-chat-btn" class="btn-secondary" type="button">New Chat</button>
+      <button id="logout-btn" class="btn-danger" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="chat-panel">
+      <div id="chat-messages" class="chat-messages">
+        <div class="empty-state">
+          Ask any question about return, refund, shipping, or privacy policies (English or Arabic).
+        </div>
+      </div>
+      <form id="chat-form" class="chat-input-form">
+        <input
+          id="query-input"
+          type="text"
+          dir="auto"
+          placeholder="Ask about return, refund, or store policy (EN / AR)..."
+          required
+        />
+        <button id="send-btn" type="submit" class="btn-primary">Send</button>
+      </form>
+    </section>
+
+    <aside class="telemetry-panel">
+      <h2>Execution Timings (ms)</h2>
+      <ul id="timings-list" class="timings-list">
+        <li><span>Input Guardrail</span><span data-step="input_guardrail_ms">-</span></li>
+        <li><span>Intent Router</span><span data-step="intent_routing_ms">-</span></li>
+        <li><span>Query Rewriter</span><span data-step="query_rewrite_ms">-</span></li>
+        <li><span>Decomposer</span><span data-step="query_decomposition_ms">-</span></li>
+        <li><span>Embedding (E5-small)</span><span data-step="embedding_ms">-</span></li>
+        <li><span>Vector Search (Qdrant)</span><span data-step="vector_search_ms">-</span></li>
+        <li><span>Reranking (Horizon-small)</span><span data-step="reranking_ms">-</span></li>
+        <li><span>Generation (LLM)</span><span data-step="generation_ms">-</span></li>
+        <li><span>Output Guardrail</span><span data-step="output_guardrail_ms">-</span></li>
+        <li class="total"><span>Total</span><span data-step="total_ms">-</span></li>
+      </ul>
+      <div id="meta-info" class="meta-info hidden">
+        <div><strong>Intent:</strong> <span id="meta-intent">-</span></div>
+        <div><strong>Model:</strong> <span id="meta-model">-</span></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Admin Policy Ingestion Modal -->
+  <div id="ingest-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ingest-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="ingest-title">Ingest Policy Document</h2>
+        <button id="close-ingest-btn" class="btn-icon" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="ingest-form" class="auth-form">
+        <div class="field">
+          <label for="ingest-file">Policy File (.md / .txt)</label>
+          <input id="ingest-file" type="file" accept=".md,.markdown,.txt" required />
+        </div>
+        <div class="field">
+          <label for="ingest-doc-id">Document ID (optional)</label>
+          <input id="ingest-doc-id" type="text" placeholder="e.g. return-policy" />
+        </div>
+        <div class="field">
+          <label for="ingest-title-input">Title (optional)</label>
+          <input id="ingest-title-input" type="text" placeholder="e.g. Return & Refund Policy" />
+        </div>
+        <div class="field">
+          <label for="ingest-version">Version</label>
+          <input id="ingest-version" type="text" value="1.0" required />
+        </div>
+        <button id="ingest-submit-btn" type="submit" class="btn-primary">Upload &amp; Index</button>
+      </form>
+      <p id="ingest-status" class="status-message hidden" role="status"></p>
+    </div>
+  </div>
+
+  <script type="module" src="js/chat.js?v=2"></script>
+</body>
+</html>
