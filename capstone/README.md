@@ -11,11 +11,11 @@
 | Deliverable | Location | Status |
 |---|---|---|
 | Architecture document (6-8 pages, Sections A-E) | [`capstone/architecture-document.pdf`](architecture-document.pdf) | DONE (8 pages, built from this README) |
-| Walkthrough slides (8-10 slides) | `capstone/walkthrough-slides.pdf` | TODO (built last) |
+| Walkthrough slides (8-10 slides) | [`capstone/walkthrough-slides.pdf`](walkthrough-slides.pdf) (editable: [`.pptx`](walkthrough-slides.pptx)) | DONE (8 slides) |
 | Editable diagrams (.drawio + PNG/SVG) | [`diagrams/06-capstone-project.drawio`](../diagrams/06-capstone-project.drawio), see B.1 | DONE (C1, C2, C3) |
 | ADR files (3+) | [`ADR/`](../ADR/) | DONE (6 ADRs, see A.5) |
 | Runnable PoC + eval cases | `capstone/src/` | Deferred |
-| 3-5 min demo video (link) | this README, Section 7 | Deferred |
+| 3-5 min demo video (link) | to be added here | Deferred |
 
 ## 2. Section A: Framing, Governance & ADRs
 
@@ -357,15 +357,3 @@ Where the Round 2 agents plug into the C2 containers, without changing them:
 - **Support assistant agent:** runs behind the Backend Service, calls `search_policy` (the Query (RAG) Service) and the order and invoice tools under the end user's identity.
 - **Common runtime limits:** at most 8 steps per task, a token budget per task, a 30 s timeout, and loop detection that stops a task repeating the same call.
 - **Same safeguards:** agent inputs and outputs pass through the Input and Output Safeguards. Agent calls to the LLM go through the LLM Adapter with an `app_id`.
-
-## 7. Demo and PoC (deferred)
-- PoC: `capstone/src/` (planned)
-- Demo video link: TODO
-
-## 8. Open Decisions
-1. Submission format: public GitHub repo or Google Drive folder.
-
-## 9. Next Steps
-1. Export `architecture-document.pdf` (max 6-8 pages, so this README needs cutting) and build `walkthrough-slides.pdf` (8-10 slides).
-2. Update the root README to point to the capstone.
-3. Later: the PoC in `capstone/src/` and the demo video.

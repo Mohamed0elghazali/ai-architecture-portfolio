@@ -29,7 +29,8 @@ ai-architecture-portfolio/
 └── capstone/                      # Capstone deliverables
     ├── README.md                  # Capstone working document (Sections A-E, all decisions and sizing)
     ├── architecture-document.pdf  # Architecture document (8 pages)
-    └── walkthrough-slides.pdf     # Walkthrough slides (in progress)
+    ├── walkthrough-slides.pdf     # Walkthrough slides (8 slides)
+    └── walkthrough-slides.pptx    # Editable slides
 ```
 
 ## How to Read This Repo
