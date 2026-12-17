@@ -81,11 +81,74 @@ export class ApiClient {
     return this._request("/auth/me", { method: "GET" });
   }
 
-  async sendChat(sessionId, query, language = "auto") {
+  async sendChat(sessionId, query, options = {}) {
     return this._request("/rag/chat", {
       method: "POST",
-      body: JSON.stringify({ session_id: sessionId, query, language }),
+      body: JSON.stringify({
+        session_id: sessionId,
+        query,
+        language: options.language || "auto",
+        simulate_vector_db_failure: Boolean(options.simulateVectorDbFailure),
+        simulate_llm_failure: Boolean(options.simulateLlmFailure),
+      }),
     });
+  }
+
+  async sendChatStream(sessionId, query, options = {}, handlers = {}) {
+    const headers = new Headers({ "Content-Type": "application/json" });
+    const token = this.getToken();
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+
+    const response = await fetch(`${this.baseUrl}/rag/chat/stream`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        session_id: sessionId,
+        query,
+        language: options.language || "auto",
+        simulate_vector_db_failure: Boolean(options.simulateVectorDbFailure),
+        simulate_llm_failure: Boolean(options.simulateLlmFailure),
+      }),
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        this.clearToken();
+        window.location.href = "auth.html";
+      }
+      throw new Error(`Stream request failed (${response.status})`);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const events = buffer.split("\n\n");
+      buffer = events.pop() || "";
+
+      for (const rawEvent of events) {
+        const line = rawEvent
+          .split("\n")
+          .find((l) => l.startsWith("data: "));
+        if (!line) continue;
+
+        const evt = JSON.parse(line.slice(6));
+        if (evt.type === "status" && handlers.onStatus) {
+          handlers.onStatus(evt.step);
+        } else if (evt.type === "token" && handlers.onToken) {
+          handlers.onToken(evt.content);
+        } else if (evt.type === "done" && handlers.onDone) {
+          handlers.onDone(evt.payload);
+        }
+      }
+    }
   }
 
   async ingestFile(file, docId = "", title = "", version = "1.0") {
@@ -98,6 +161,12 @@ export class ApiClient {
     return this._request("/rag/ingest/file", {
       method: "POST",
       body: formData,
+    });
+  }
+
+  async getSessions() {
+    return this._request("/rag/sessions", {
+      method: "GET",
     });
   }
 

@@ -1,8 +1,10 @@
 """Local Ollama LLM client used as automatic fallback."""
 
+import json
+from typing import AsyncIterator
 import httpx
 from src.core.config import Settings
-from src.llm.base import BaseLLMClient, LLMResponse
+from src.llm.base import BaseLLMClient, LLMResponse, LLMStreamEvent
 
 
 class OllamaClient(BaseLLMClient):
@@ -12,16 +14,19 @@ class OllamaClient(BaseLLMClient):
         self.settings = settings
         self.base_url = settings.OLLAMA_BASE_URL.rstrip("/")
         self.model = settings.OLLAMA_MODEL
+        self.fast_model = settings.OLLAMA_FAST_MODEL
 
     async def generate(
         self,
         messages: list[dict[str, str]],
         temperature: float = 0.2,
         max_tokens: int = 350,
+        model: str | None = None,
     ) -> LLMResponse:
         """Call local Ollama chat API."""
+        target_model = model or self.model
         payload = {
-            "model": self.model,
+            "model": target_model,
             "messages": messages,
             "stream": False,
             "options": {
@@ -35,7 +40,65 @@ class OllamaClient(BaseLLMClient):
             data = resp.json()
 
         content = data.get("message", {}).get("content", "")
-        return LLMResponse(content=content, model=self.model, provider="ollama")
+        prompt_tokens = int(data.get("prompt_eval_count", 0) or 0)
+        completion_tokens = int(data.get("eval_count", 0) or 0)
+        return LLMResponse(
+            content=content,
+            model=target_model,
+            provider="ollama",
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=prompt_tokens + completion_tokens,
+        )
+
+    async def generate_stream(
+        self,
+        messages: list[dict[str, str]],
+        temperature: float = 0.2,
+        max_tokens: int = 350,
+        model: str | None = None,
+    ) -> AsyncIterator[LLMStreamEvent]:
+        """Stream tokens from local Ollama chat API."""
+        target_model = model or self.model
+        payload = {
+            "model": target_model,
+            "messages": messages,
+            "stream": True,
+            "options": {
+                "temperature": temperature,
+                "num_predict": max_tokens,
+            },
+        }
+        chunks: list[str] = []
+        prompt_tokens = 0
+        completion_tokens = 0
+
+        async with httpx.AsyncClient(base_url=self.base_url, timeout=120.0) as client:
+            async with client.stream("POST", "/api/chat", json=payload) as resp:
+                resp.raise_for_status()
+                async for line in resp.aiter_lines():
+                    if not line.strip():
+                        continue
+                    data = json.loads(line)
+                    token = data.get("message", {}).get("content", "")
+                    if token:
+                        chunks.append(token)
+                        yield LLMStreamEvent(type="token", token=token)
+                    if data.get("done"):
+                        prompt_tokens = int(data.get("prompt_eval_count", 0) or 0)
+                        completion_tokens = int(data.get("eval_count", 0) or 0)
+
+        yield LLMStreamEvent(
+            type="done",
+            response=LLMResponse(
+                content="".join(chunks),
+                model=target_model,
+                provider="ollama",
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                total_tokens=prompt_tokens + completion_tokens,
+            ),
+        )
 
     async def health_check(self) -> bool:
         """Check local Ollama server availability."""
@@ -45,22 +108,3 @@ class OllamaClient(BaseLLMClient):
                 return resp.status_code == 200
         except Exception:
             return False
-
-
-if __name__ == "__main__":
-    import asyncio
-    import time
-    from src.core.config import get_settings
-
-    async def _test() -> None:
-        settings = get_settings()
-        # Note: when testing outside Docker on your PC, set OLLAMA_BASE_URL=http://localhost:11434
-        client = OllamaClient(settings)
-        t0 = time.perf_counter()
-        res = await client.generate(
-            [{"role": "user", "content": "Say hello in one short sentence."}]
-        )
-        print(f"Ollama ({res.model}) responded in {(time.perf_counter() - t0) * 1000:.1f} ms:")
-        print(res.content)
-
-    asyncio.run(_test())

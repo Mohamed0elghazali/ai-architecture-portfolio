@@ -221,12 +221,13 @@ body {
 
 .workspace {
   display: grid;
-  grid-template-columns: 1fr 330px;
+  grid-template-columns: 240px 1fr 330px;
   gap: 1rem;
   padding: 1rem 1.5rem;
   height: calc(100vh - 61px);
 }
 
+.chats-sidebar,
 .chat-panel,
 .telemetry-panel {
   background: var(--surface);
@@ -236,6 +237,62 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.sidebar-header h2 {
+  font-size: 1rem;
+}
+
+.btn-sm {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.sessions-list {
+  list-style: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.sessions-empty {
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 0.5rem 0.25rem;
+}
+
+.session-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.session-item:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.session-item.active {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 500;
 }
 
 .chat-messages {
@@ -277,22 +334,111 @@ body {
   border: 1px solid var(--border);
 }
 
-.citations {
-  margin-top: 0.6rem;
+.chunks-drawer {
+  margin-top: 0.65rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.chunks-drawer summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+  user-select: none;
+}
+
+.chunks-list {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.chunk-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+
+.chunk-header {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.chunk-text {
+  font-size: 0.82rem;
+  color: var(--text);
+  white-space: pre-wrap;
+  line-height: 1.45;
+}
+
+.message-stats {
+  margin-top: 0.55rem;
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.simulation-panel {
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.simulation-panel h3 {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.83rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.example-prompts {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  margin-bottom: 0.65rem;
 }
 
-.citation-chip {
-  font-size: 0.75rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--muted);
+.prompt-chip {
+  font-size: 0.76rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
   border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.prompt-chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.prompt-chip.guardrail {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.prompt-chip.guardrail:hover {
+  border-color: var(--danger);
+  background: rgba(239, 68, 68, 0.18);
 }
 
 .chat-input-form {

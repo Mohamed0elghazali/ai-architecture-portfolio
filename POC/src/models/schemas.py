@@ -39,9 +39,21 @@ class Citation(BaseModel):
 
     doc_id: str
     title: str
+    file_name: str | None = None
     version: str | None = None
     score: float
+    vector_score: float | None = None
     snippet: str
+    text: str = ""
+
+
+class TokenUsage(BaseModel):
+    """Aggregated LLM token usage and call count for a single request."""
+
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
+    llm_calls: int = 0
 
 
 class ChatRequest(BaseModel):
@@ -50,10 +62,12 @@ class ChatRequest(BaseModel):
     session_id: str
     query: str
     language: str = "auto"
+    simulate_vector_db_failure: bool = False
+    simulate_llm_failure: bool = False
 
 
 class ChatResponse(BaseModel):
-    """Multi-turn RAG chat response with citations and step timings."""
+    """Multi-turn RAG chat response with citations, token usage, and step timings."""
 
     session_id: str
     answer: str
@@ -62,6 +76,7 @@ class ChatResponse(BaseModel):
     decomposed_queries: list[str] = Field(default_factory=list)
     citations: list[Citation] = Field(default_factory=list)
     model_used: str
+    token_usage: TokenUsage = Field(default_factory=TokenUsage)
     timings: StepTimings
 
 
@@ -70,6 +85,7 @@ class IngestRequest(BaseModel):
 
     doc_id: str
     title: str
+    file_name: str | None = None
     version: str = "1.0"
     content: str
 

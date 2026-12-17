@@ -163,6 +163,42 @@ class PostgresClient:
                 rows = await cur.fetchall()
         return [dict(r) for r in reversed(rows)]
 
+    async def get_user_sessions(self, user_id: str, limit: int = 30) -> list[dict[str, Any]]:
+        """List distinct chat sessions for a user, ordered by most recent activity."""
+        if self._pool is None:
+            raise RuntimeError("Postgres pool is not connected.")
+
+        async with self._pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    """
+                    SELECT
+                        session_id,
+                        COALESCE(
+                            (
+                                SELECT content
+                                FROM chat_turns ct2
+                                WHERE ct2.session_id = ct1.session_id
+                                  AND ct2.user_id = ct1.user_id
+                                  AND ct2.role = 'user'
+                                ORDER BY ct2.created_at ASC, ct2.id ASC
+                                LIMIT 1
+                            ),
+                            'New Chat'
+                        ) AS title,
+                        MAX(created_at) AS last_message_at,
+                        COUNT(*) AS message_count
+                    FROM chat_turns ct1
+                    WHERE user_id = %s
+                    GROUP BY session_id, user_id
+                    ORDER BY MAX(created_at) DESC
+                    LIMIT %s;
+                    """,
+                    (user_id, limit),
+                )
+                rows = await cur.fetchall()
+        return [dict(r) for r in rows]
+
 
 if __name__ == "__main__":
     import asyncio

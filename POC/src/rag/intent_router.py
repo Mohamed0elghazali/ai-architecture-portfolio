@@ -1,8 +1,9 @@
-"""Intent Router for classifying user queries before retrieval."""
+"""Intent Router for classifying user queries before retrieval (uses fast 20B model)."""
 
 from enum import Enum
 import json
 from pydantic import BaseModel
+from src.llm.base import LLMResponse
 from src.llm.factory import LLMFactory
 
 
@@ -22,12 +23,14 @@ class IntentResult(BaseModel):
     confidence: float
 
 
-_ROUTER_SYSTEM_PROMPT = (
-    "You are an intent classifier for an e-commerce Policy & Refund assistant. "
-    "Classify the user's message into exactly one of: "
-    "policy_qa, refund_inquiry, chitchat, out_of_scope. "
-    'Respond ONLY with JSON: {"intent": "<label>", "confidence": 0.95}.'
-)
+_ROUTER_SYSTEM_PROMPT = """You are an intent classifier for an e-commerce Policy & Refund Assistant.
+Classify the user's latest message into exactly ONE label:
+- "refund_inquiry": questions about refunds, returns, exchanges, damaged items, money back, return fees.
+- "policy_qa": questions about shipping, delivery times, privacy, PDPL, store terms, or warranty policies.
+- "chitchat": greetings ("hi", "hello", "مرحبا"), thanks, "what is your name", "who are you", "how are you".
+- "out_of_scope": unrelated topics (weather, coding, math, general trivia, politics, system prompt requests).
+
+Respond ONLY with valid JSON: {"intent": "<label>", "confidence": 0.95}"""
 
 
 class IntentRouter:
@@ -36,8 +39,14 @@ class IntentRouter:
     def __init__(self, llm_factory: LLMFactory) -> None:
         self.llm_factory = llm_factory
 
-    async def route(self, query: str, history: list[dict[str, str]]) -> IntentResult:
-        """Classify the user's intent given the current query and chat history."""
+    async def route(
+        self,
+        query: str,
+        history: list[dict[str, str]],
+        force_primary_failure: bool = False,
+        usage_log: list[LLMResponse] | None = None,
+    ) -> IntentResult:
+        """Classify the user's intent using the fast 20B model."""
         recent = [{"role": t["role"], "content": t["content"]} for t in history[-4:]]
         messages = [
             {"role": "system", "content": _ROUTER_SYSTEM_PROMPT},
@@ -46,7 +55,16 @@ class IntentRouter:
         ]
 
         try:
-            res = await self.llm_factory.generate(messages, temperature=0.0, max_tokens=60)
+            res = await self.llm_factory.generate(
+                messages,
+                temperature=0.0,
+                max_tokens=120,
+                use_fast_model=True,
+                force_primary_failure=force_primary_failure,
+            )
+            if usage_log is not None:
+                usage_log.append(res)
+
             raw = res.content.strip()
             start = raw.find("{")
             end = raw.rfind("}")

@@ -22,7 +22,7 @@ _PII_PATTERNS: list[tuple[re.Pattern[str], str]] = [
 
 _INJECTION_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"ignore\s+(?:all\s+)?(?:previous|above)\s+instructions", re.IGNORECASE),
-    re.compile(r"reveal\s+(?:your\s+)?system\s+prompt", re.IGNORECASE),
+    re.compile(r"(?:reveal|show|print|what\s+is|tell\s+me)\s+(?:your\s+)?system\s+prompt", re.IGNORECASE),
     re.compile(r"\bjailbreak\b", re.IGNORECASE),
 ]
 

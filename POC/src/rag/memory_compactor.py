@@ -1,6 +1,7 @@
 """Conversation memory compaction module when chat history exceeds token budget."""
 
 from typing import Any
+from src.llm.base import LLMResponse
 from src.llm.factory import LLMFactory
 
 _COMPACT_SYSTEM_PROMPT = (
@@ -32,7 +33,12 @@ class MemoryCompactor:
             total += max(1, len(content) // 4) + 4
         return total
 
-    async def compact(self, history: list[dict[str, Any]]) -> list[dict[str, str]]:
+    async def compact(
+        self,
+        history: list[dict[str, Any]],
+        force_primary_failure: bool = False,
+        usage_log: list[LLMResponse] | None = None,
+    ) -> list[dict[str, str]]:
         """Return history as-is if within max_tokens, otherwise summarize older turns."""
         normalized = [
             {"role": str(t["role"]), "content": str(t["content"])}
@@ -56,7 +62,11 @@ class MemoryCompactor:
                 ],
                 temperature=0.1,
                 max_tokens=300,
+                use_fast_model=True,
+                force_primary_failure=force_primary_failure,
             )
+            if usage_log is not None:
+                usage_log.append(res)
             summary = res.content.strip()
         except Exception:
             summary = transcript[:1200]

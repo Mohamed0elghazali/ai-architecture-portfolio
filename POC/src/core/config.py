@@ -26,8 +26,10 @@ class Settings(BaseSettings):
     # LLM Factory
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "openai/gpt-oss-120b"
+    GROQ_FAST_MODEL: str = "openai/gpt-oss-20b"
     OLLAMA_BASE_URL: str = "http://host.docker.internal:11434"
     OLLAMA_MODEL: str = "qwen2.5:7b"
+    OLLAMA_FAST_MODEL: str = "qwen3:0.6b"
 
     # Local Models (ONNX CPU INT8)
     EMBEDDING_MODEL_ID: str = "Xenova/multilingual-e5-small"
